@@ -97,7 +97,7 @@ function buildNav() {
   const rest = Object.keys(NAV_ITEMS).filter((k) => !vis.includes(k));
   const a = (k, cls = '') => `<a href="${NAV_ITEMS[k].h}" data-nav="${k}" class="${cls}"><span class="ni">${NAV_ITEMS[k].e}</span><span>${NAV_ITEMS[k].l}</span>${k === 'reread' ? '<b class="nav-badge" hidden></b>' : ''}</a>`;
   $('#nav').innerHTML = `<div class="nav-brand"><img class="brand-mark" src="logo-mark.jpg" alt=""> Kitap & Notlarım</div>
-    <a href="#/" data-nav="home"><span class="ni">📚</span><span>Kitaplar</span></a>
+    <a href="#/" data-nav="home"><span class="ni"><img class="ni-logo" src="logo-mark.jpg" alt=""></span><span>Kitaplar</span></a>
     ${vis.map((k) => a(k)).join('')}
     ${rest.map((k) => a(k, 'desk-only')).join('')}
     <a href="#/settings" data-nav="settings" class="desk-only"><span class="ni">⚙️</span><span>Ayarlar</span></a>

@@ -904,3 +904,4 @@ mark.hl.flash, .flash { animation: flash 1.8s; }
 .nav-brand .brand-mark{width:34px;height:34px;margin-right:2px}
 .about-logo{text-align:center;margin:22px 0 4px}
 .about-logo img{width:min(220px,60vw);height:auto;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav .ni-logo{width:1.15em;height:1.15em;border-radius:24%;object-fit:cover;display:block;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,.18)}
