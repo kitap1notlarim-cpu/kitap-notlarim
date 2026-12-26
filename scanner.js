@@ -1,8 +1,8 @@
 // Barkod okuyucu + ISBN ile kitap bilgisi bulma.
 // Sıra: 1) cihazdaki ISBN hafızası (daha önce elle girilen kitaplar), 2) Google Books + Open Library.
 // Bulunamazsa Kitapyurdu / Google vb. arama bağlantıları gösterilir (Ayarlar'dan seçilir).
-import * as DB from './db.js?v=3.6.7';
-import { $, esc, openSheet, closeSheet, pickFiles, fileToDataUrl, toast } from './ui.js?v=3.6.7';
+import * as DB from './db.js?v=3.6.8';
+import { $, esc, openSheet, closeSheet, pickFiles, fileToDataUrl, toast } from './ui.js?v=3.6.8';
 
 const LIB = 'lib/html5-qrcode.min.js?v=2.3.8';
 let libLoad = null;
@@ -35,15 +35,17 @@ const isBookCode = (code) => /^97[89]\d{10}$/.test(code) && validIsbn(code);
 
 /**
  * Tam ekran kamera açıp kitap barkodunu okur. Döner: ISBN (string) ya da null (iptal).
- * Android Chrome'da telefonun yerleşik (donanım destekli) barkod algılayıcısı kullanılır;
- * yoksa (ör. iPhone) html5-qrcode kütüphanesi tüm görüntüyü tarar.
+ * Android Chrome'da telefonun yerleşik barkod algılayıcısı (BarcodeDetector) kullanılır; yoksa (ör. iPhone)
+ * html5-qrcode kütüphanesi yalnızca çerçevenin içini tarar.
+ * 3.6.8: çerçeve içini büyüterek ayrıca tarama, yakınlaştırma düğmeleri (1×/2×/3×), arka kameralar arasında
+ * geçiş (seçim cihazda hatırlanır), ekrana dokununca yeniden odaklama.
  */
 export function scanBarcode() {
   return new Promise((resolve) => {
     const st = DB.getSettings();
     let finished = false;
     let stream = null, track = null, libScanner = null, timer = null;
-    let lastWarn = 0;
+    let lastWarn = 0, frame = 0;
     const stopAll = async () => {
       if (timer) { clearTimeout(timer); timer = null; }
       if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -55,9 +57,11 @@ export function scanBarcode() {
       title: '📷 Barkod okut', full: true,
       body: `<div class="scan-stage" id="scan-stage"><video id="scan-video" playsinline muted autoplay></video><div id="scan-lib" class="scan-lib"></div>
           <div class="scan-guide"><i></i></div>
-          <div class="scan-tip" id="scan-tip">Barkodu kameraya gösterin, kendiliğinden okunur</div></div>
+          <div class="scan-zoom" id="scan-zoom" hidden></div>
+          <div class="scan-tip" id="scan-tip">Barkodu çerçeveye sığdırın, 15-20 cm uzakta tutun</div></div>
         <div class="scan-bar">
           <button class="btn" data-x="torch" hidden>🔦 Fener</button>
+          <button class="btn" data-x="cam" hidden>🔄 Kamera</button>
           <button class="btn" data-x="file">🖼️ Fotoğraftan</button>
           <button class="btn" data-act="close-sheet">Vazgeç</button></div>`,
       onClose: () => finish(null),
@@ -71,30 +75,47 @@ export function scanBarcode() {
       closeSheet();
     };
     const other = () => { if (Date.now() - lastWarn > 2500) { lastWarn = Date.now(); tip('Bu bir kitap barkodu değil (978 ya da 979 ile başlamalı)'); } };
+    // 8 sn okunamazsa ipucu
+    setTimeout(() => { if (!finished) tip('Okunmuyorsa: biraz uzaklaştırın, 🔍 2× deneyin, ışığı artırın ya da 🔄 Kamera ile değiştirin'); }, 8000);
+
+    const camConstraints = () => {
+      const v = { width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] };
+      if (st.scanCam) v.deviceId = { exact: st.scanCam }; else v.facingMode = { ideal: 'environment' };
+      return v;
+    };
 
     const startNative = async () => {
       const video = $('#scan-video', s);
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] },
-      });
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: camConstraints() }); }
+      catch (e) { if (!st.scanCam) throw e; DB.setSettings({ scanCam: '' }); st.scanCam = ''; stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: camConstraints() }); }
       if (finished) { stopAll(); return; }
       video.srcObject = stream;
       await video.play().catch(() => {});
       track = stream.getVideoTracks()[0];
       tuneTrack(track, s);
+      setupCamSwitch(s, track, () => restart());
+      video.onclick = () => refocus(track);
       const det = new window.BarcodeDetector({ formats: ['ean_13'] });
+      const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
       const loop = async () => {
         if (finished) return;
         try {
-          if (video.readyState >= 2) {
-            const codes = await det.detect(video);
+          if (video.readyState >= 2 && video.videoWidth) {
+            // tek karede tüm görüntü, çift karede çerçevenin içi (büyütülmüş): küçük/uzak barkodlar da okunur
+            let src = video;
+            if (frame++ % 2) {
+              const vw = video.videoWidth, vh = video.videoHeight, w = Math.round(vw * 0.8), h = Math.round(vh * 0.45);
+              cv.width = Math.min(1600, w * 1.6); cv.height = Math.round(cv.width * h / w);
+              cx.drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, cv.width, cv.height);
+              src = cv;
+            }
+            const codes = await det.detect(src);
             const book = codes.find((c) => isBookCode(c.rawValue));
             if (book) { found(book.rawValue); return; }
             if (codes.length) other();
           }
         } catch (e) { /* bir kare atlandı */ }
-        timer = setTimeout(loop, 60);
+        timer = setTimeout(loop, 50);
       };
       loop();
     };
@@ -102,23 +123,47 @@ export function scanBarcode() {
     const startLib = async () => {
       const L = await loadLib();
       if (finished) return;
-      $('#scan-video', s).remove();
+      const v = $('#scan-video', s); if (v) v.remove();
       libScanner = new L.Html5Qrcode('scan-lib', { formatsToSupport: [L.Html5QrcodeSupportedFormats.EAN_13], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+      const vc = camConstraints();
       await libScanner.start(
-        { facingMode: 'environment' },
-        { fps: 20, disableFlip: true, videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } },
+        st.scanCam ? { deviceId: { exact: st.scanCam } } : { facingMode: 'environment' },
+        // yalnızca çerçevenin içi taranır (tüm görüntüyü taramaktan çok daha hızlı ve isabetli)
+        { fps: 15, disableFlip: true, videoConstraints: vc,
+          qrbox: (w, h) => ({ width: Math.max(160, Math.round(w * 0.86)), height: Math.max(80, Math.round(Math.min(h * 0.4, w * 0.5))) }) },
         (text) => { if (isBookCode(text)) found(text); else other(); },
         () => {},
       );
-      try { const caps = libScanner.getRunningTrackCapabilities(); if (caps && caps.torch) showTorch(s, (on) => libScanner.applyVideoConstraints({ advanced: [{ torch: on }] })); } catch (e) { /* yok */ }
+      try {
+        const caps = libScanner.getRunningTrackCapabilities() || {};
+        const apply = (c) => libScanner.applyVideoConstraints({ advanced: [c] });
+        if (caps.torch) showTorch(s, (on) => apply({ torch: on }));
+        if (caps.zoom) showZoom(s, caps.zoom, (z) => apply({ zoom: z }));
+      } catch (e) { /* yok */ }
+      const vid = $('#scan-lib video', s); const tr = vid && vid.srcObject && vid.srcObject.getVideoTracks()[0];
+      if (tr) { setupCamSwitch(s, tr, () => restart()); vid.onclick = () => refocus(tr); }
     };
 
-    nativeSupported().then((native) => (native ? startNative() : startLib())).catch((err) => {
+    const start = () => nativeSupported().then((native) => (native ? startNative() : startLib())).catch((err) => {
       const denied = /Permission|NotAllowed|denied/i.test(String(err && (err.name || err.message || err)));
       $('#scan-stage', s).innerHTML = `<div class="banner coral" style="margin:16px">${denied
         ? 'Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni verin ya da “Fotoğraftan”ı kullanın.'
         : 'Kamera açılamadı. “Fotoğraftan” ile barkodun fotoğrafını seçebilir ya da ISBN\'i elle yazabilirsiniz.'}</div>`;
     });
+    // kamera değişince akışı yeniden başlat
+    const restart = async () => {
+      st.scanCam = DB.getSettings().scanCam || '';
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      stream = null; track = null;
+      if (libScanner) { try { if (libScanner.isScanning) await libScanner.stop(); libScanner.clear(); } catch (e) { /* yok say */ } libScanner = null; }
+      if (finished) return;
+      if (!$('#scan-video', s) && !(await nativeSupported())) { /* kütüphane kendi videosunu kurar */ }
+      else if (!$('#scan-video', s)) { const v = document.createElement('video'); v.id = 'scan-video'; v.setAttribute('playsinline', ''); v.muted = true; v.autoplay = true; $('#scan-stage', s).prepend(v); }
+      tip('Kamera değiştirildi');
+      start();
+    };
+    start();
 
     $('[data-x="file"]', s).onclick = async () => {
       const [f] = await pickFiles();
@@ -136,16 +181,51 @@ function nativeSupported() {
   return nativeCheck;
 }
 
-/** Sürekli odak, gerekiyorsa hafif yakınlaştırma ve fener */
+/** Sürekli odak, hafif yakınlaştırma, fener ve yakınlaştırma düğmeleri */
 function tuneTrack(track, s) {
   let caps = {};
   try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { /* yok */ }
   const adv = {};
   if (caps.focusMode && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
-  // Kitap barkodu küçük: çok yakın tutunca odak kaçmasın diye hafif yakınlaştır
-  if (caps.zoom && caps.zoom.max >= 2) adv.zoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min || 1, 1.6));
   if (Object.keys(adv).length) track.applyConstraints({ advanced: [adv] }).catch(() => {});
   if (caps.torch) showTorch(s, (on) => track.applyConstraints({ advanced: [{ torch: on }] }));
+  if (caps.zoom) showZoom(s, caps.zoom, (z) => track.applyConstraints({ advanced: [{ zoom: z }] }));
+}
+/** 1× / 2× / 3× düğmeleri (kameranın desteklediği kadar). Başlangıç: 1,5× (kitap barkodu küçük; biraz uzaktan tutunca odak tutar) */
+function showZoom(s, zc, apply) {
+  const box = $('#scan-zoom', s); if (!box || !zc || !(zc.max > (zc.min || 1))) return;
+  const min = zc.min || 1, max = zc.max;
+  const steps = [1, 2, 3].filter((z) => z >= min && z <= max);
+  if (steps.length < 2) return;
+  const set = (z) => { Promise.resolve(apply(z)).catch(() => {}); box.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.z) === Math.round(z))); };
+  box.innerHTML = steps.map((z) => `<button type="button" data-z="${z}">${z}×</button>`).join('');
+  box.hidden = false;
+  box.querySelectorAll('button').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); set(Number(b.dataset.z)); }; });
+  set(Math.min(max, Math.max(min, 1.5)));
+}
+/** Dokununca yeniden odakla (destekleyen telefonlarda) */
+function refocus(track) {
+  let caps = {};
+  try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { return; }
+  const m = caps.focusMode || [];
+  if (m.includes('single-shot')) track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }).then(() => setTimeout(() => { if (m.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); }, 1200)).catch(() => {});
+}
+/** Birden çok arka kamera varsa 🔄 Kamera: sıradakine geçer, seçim cihazda hatırlanır */
+async function setupCamSwitch(s, track, restart) {
+  const b = $('[data-x="cam"]', s); if (!b || !navigator.mediaDevices.enumerateDevices) return;
+  let cams = [];
+  try { cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput'); } catch (e) { return; }
+  const back = cams.filter((d) => /back|rear|environment|arka/i.test(d.label));
+  const list = back.length >= 2 ? back : cams;
+  if (list.length < 2) return;
+  const cur = (track.getSettings && track.getSettings().deviceId) || '';
+  b.hidden = false;
+  b.onclick = () => {
+    const i = list.findIndex((d) => d.deviceId === cur);
+    const next = list[(i + 1) % list.length];
+    DB.setSettings({ scanCam: next.deviceId });
+    restart();
+  };
 }
 function showTorch(s, apply) {
   const b = $('[data-x="torch"]', s); if (!b) return;
@@ -299,7 +379,7 @@ export function parseShared(d) {
   return out;
 }
 export function searchLinksHtml(isbn) {
-  const keys = DB.getSettings().searchLinks || ['kitapyurdu', 'google'];
+  const keys = DB.getSettings().searchLinks || ['dr', 'google'];
   return keys.filter((k) => SEARCH_SITES[k]).map((k) => `<a class="btn sm" href="${SEARCH_SITES[k].u(cleanIsbn(isbn))}" target="_blank" rel="noopener">🔎 ${esc(SEARCH_SITES[k].l)}</a>`).join(' ');
 }
 

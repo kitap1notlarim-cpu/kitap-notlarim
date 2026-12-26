@@ -9,7 +9,7 @@
   <meta name="description" content="Kitaplardan alıntılarınızı sayfa numarasıyla saklayın; düşüncelerinizi ve günlüğünüzü yazın.">
   <meta name="theme-color" content="#7C5CFF">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Kitap &amp; Notlarım">
@@ -17,13 +17,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.6.7">
+  <link rel="stylesheet" href="styles.css?v=3.6.8">
 </head>
 <body>
   <div id="app">
     <nav class="nav" id="nav">
-      <div class="nav-brand"><span class="logo">📚</span> Kitap &amp; Notlarım</div>
-      <a href="#/" data-nav="home"><span class="ni">📚</span><span>Kitaplar</span></a>
+      <div class="nav-brand"><img class="brand-mark" src="logo-mark.jpg" alt=""> Kitap &amp; Notlarım</div>
+      <a href="#/" data-nav="home"><span class="ni"><img class="ni-logo" src="logo-mark.jpg" alt=""></span><span>Kitaplar</span></a>
       <a href="#/thoughts" data-nav="thoughts"><span class="ni">💡</span><span>Düşünceler</span></a>
       <a href="#/journal" data-nav="journal"><span class="ni">📔</span><span>Günlük</span></a>
       <a href="#/search" data-nav="search"><span class="ni">🔎</span><span>Ara</span></a>
@@ -37,7 +37,7 @@
   <div id="modal-root"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="print-area"></div>
-  <script type="module" src="app.js?v=3.6.7"></script>
+  <script type="module" src="app.js?v=3.6.8"></script>
   <script>
     // Güvenlik ağı: uygulama birkaç saniye içinde açılamazsa (ör. bozuk önbellek) onarma düğmesi göster.
     (function () {

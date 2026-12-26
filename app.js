@@ -1,27 +1,27 @@
-import * as DB from './db.js?v=3.6.7';
-import * as EX from './export.js?v=3.6.7';
-import * as Lock from './lock.js?v=3.6.7';
-import * as Scan from './scanner.js?v=3.6.7';
+import * as DB from './db.js?v=3.6.8';
+import * as EX from './export.js?v=3.6.8';
+import * as Lock from './lock.js?v=3.6.8';
+import * as Scan from './scanner.js?v=3.6.8';
 import { $, $$, esc, view, nav, toast, openSheet, closeSheet, confirmDialog, modal, today, fmtDate, norm, highlight,
-  pickFiles, fileToDataUrl, copyText, starPickerHtml, bindStarPicker, longDate, fmtTime, addDays } from './ui.js?v=3.6.7';
+  pickFiles, fileToDataUrl, copyText, starPickerHtml, bindStarPicker, longDate, fmtTime, addDays } from './ui.js?v=3.6.8';
 import { pageNum, sortQuotes, allTags, quoteCard, thoughtCard, thoughtText, openRelated, starFilterHtml, applyStarFilter,
-  tagInputHtml, bindTagInput } from './cards.js?v=3.6.7';
-import { renderThoughts, renderThought, THOUGHT_ACTIONS, openThoughtEditor } from './thoughts.js?v=3.6.7';
-import { renderJournal, renderJournalCal, JOURNAL_ACTIONS, getPrompt, managePrompts, migratePhotos, clearPhotoCache } from './journal.js?v=3.6.7';
-import { renderNotes, renderNotebook, renderShopping, noteCard, nbIsOpen, NOTE_ACTIONS, openNbookEditor, openShopcatEditor, moveOrder, lockKey } from './notes.js?v=3.6.7';
-import { manageNotebooks as manageThoughtNotebooks } from './thoughts.js?v=3.6.7';
-import { GUIDE } from './guide.js?v=3.6.7';
-import { renderReports, REPORT_ACTIONS } from './reports.js?v=3.6.7';
-import { LISTS, SECTION_ROUTES, PRIVATE_LOCK, privateLockOf, listHref, inList, renderListTab, bindListTab, LIST_ACTIONS, topicChips, topicPickerHtml, bindTopicPicker, openTopicEditor } from './lists.js?v=3.6.7';
-import { renderReader, leaveReader, readerRefresh, hooks as readerHooks, readMeta, fileKind, KIND_LABEL, HL_COLORS, HL_NAMES, BG_PRESETS, FONTS, readerPrefs, autoFg } from './reader.js?v=3.6.7';
-import { renderArticles, renderArticleForm, ARTICLE_ACTIONS } from './articles.js?v=3.6.7';
-import { renderBlog, renderPost, renderPostEditor, BLOG_ACTIONS, postPlain } from './blog.js?v=3.6.7';
-import * as XT from './extras.js?v=3.6.7';
-import * as SEC from './secure.js?v=3.6.7';
-import * as MO from './more.js?v=3.6.7';
-import * as BI from './bookimg.js?v=3.6.7';
+  tagInputHtml, bindTagInput } from './cards.js?v=3.6.8';
+import { renderThoughts, renderThought, THOUGHT_ACTIONS, openThoughtEditor } from './thoughts.js?v=3.6.8';
+import { renderJournal, renderJournalCal, JOURNAL_ACTIONS, getPrompt, managePrompts, migratePhotos, clearPhotoCache } from './journal.js?v=3.6.8';
+import { renderNotes, renderNotebook, renderShopping, noteCard, nbIsOpen, NOTE_ACTIONS, openNbookEditor, openShopcatEditor, moveOrder, lockKey } from './notes.js?v=3.6.8';
+import { manageNotebooks as manageThoughtNotebooks } from './thoughts.js?v=3.6.8';
+import { GUIDE } from './guide.js?v=3.6.8';
+import { renderReports, REPORT_ACTIONS } from './reports.js?v=3.6.8';
+import { LISTS, SECTION_ROUTES, PRIVATE_LOCK, privateLockOf, listHref, inList, renderListTab, bindListTab, LIST_ACTIONS, topicChips, topicPickerHtml, bindTopicPicker, openTopicEditor } from './lists.js?v=3.6.8';
+import { renderReader, leaveReader, readerRefresh, hooks as readerHooks, readMeta, fileKind, KIND_LABEL, HL_COLORS, HL_NAMES, BG_PRESETS, FONTS, readerPrefs, autoFg } from './reader.js?v=3.6.8';
+import { renderArticles, renderArticleForm, ARTICLE_ACTIONS } from './articles.js?v=3.6.8';
+import { renderBlog, renderPost, renderPostEditor, BLOG_ACTIONS, postPlain } from './blog.js?v=3.6.8';
+import * as XT from './extras.js?v=3.6.8';
+import * as SEC from './secure.js?v=3.6.8';
+import * as MO from './more.js?v=3.6.8';
+import * as BI from './bookimg.js?v=3.6.8';
 
-const APP_VERSION = '3.6.7';
+const APP_VERSION = '3.6.8';
 window.__knStarted = true; // index.html'deki güvenlik ağı için: modüller sorunsuz yüklendi
 const COLORS = [['#7C5CFF', '#FF5DA2'], ['#FF6B57', '#FFB020'], ['#10B8A6', '#2F9BFF'], ['#FF5DA2', '#FFB020'], ['#2F9BFF', '#7C5CFF'], ['#10B8A6', '#7CD957'], ['#FF8A3D', '#FF5D7A']];
 const TAG_COLORS = ['#7C5CFF', '#FF5DA2', '#10B8A6', '#FF6B57', '#2F9BFF', '#FFB020', '#8E5CF7', '#13A88F'];
@@ -96,8 +96,8 @@ function buildNav() {
   const vis = navOrder();
   const rest = Object.keys(NAV_ITEMS).filter((k) => !vis.includes(k));
   const a = (k, cls = '') => `<a href="${NAV_ITEMS[k].h}" data-nav="${k}" class="${cls}"><span class="ni">${NAV_ITEMS[k].e}</span><span>${NAV_ITEMS[k].l}</span>${k === 'reread' ? '<b class="nav-badge" hidden></b>' : ''}</a>`;
-  $('#nav').innerHTML = `<div class="nav-brand"><span class="logo">📚</span> Kitap & Notlarım</div>
-    <a href="#/" data-nav="home"><span class="ni">📚</span><span>Kitaplar</span></a>
+  $('#nav').innerHTML = `<div class="nav-brand"><img class="brand-mark" src="logo-mark.jpg" alt=""> Kitap & Notlarım</div>
+    <a href="#/" data-nav="home"><span class="ni"><img class="ni-logo" src="logo-mark.jpg" alt=""></span><span>Kitaplar</span></a>
     ${vis.map((k) => a(k)).join('')}
     ${rest.map((k) => a(k, 'desk-only')).join('')}
     <a href="#/settings" data-nav="settings" class="desk-only"><span class="ni">⚙️</span><span>Ayarlar</span></a>
@@ -278,11 +278,11 @@ function renderHome(tab = 'all') {
   const bs = all0.filter((b) => ['okunuyor', 'okunacak', 'bitti'].includes(b.status || 'okunacak'));
   const qs = DB.allQuotes();
   const s = DB.getSettings();
-  let h = `<section class="hero slim"><h1>📚 Kitap & Notlarım</h1>
+  let h = `<section class="hero slim"><h1><img class="brand-mark" src="logo-mark.jpg" alt="">Kitap & Notlarım</h1>
     <form class="searchbar" id="home-search"><input name="q" placeholder="Kitap, alıntı, not, fikir ara…" autocomplete="off" enterkeyhint="search"><button>Ara</button><a class="scan-btn" href="#/new-book?scan=1" title="Barkod okut, kitap ekle" aria-label="Barkod okut">📷</a></form></section>
     ${sectionLinksHtml()}`;
   if (!all0.length) {
-    h += `<div class="empty"><div class="e">📖</div><h3>Henüz kitap yok</h3><p>İlk kitabınızı ekleyin. Arka kapaktaki barkodu okutursanız kitap bilgileri kendiliğinden dolar.</p>
+    h += `<div class="empty"><div class="about-logo" style="margin:4px 0 10px"><img style="width:min(200px,55vw)" src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div><h3>Henüz kitap yok</h3><p>İlk kitabınızı ekleyin. Arka kapaktaki barkodu okutursanız kitap bilgileri kendiliğinden dolar.</p>
       <a class="btn primary" href="#/new-book?scan=1">📷 Barkodla ilk kitabı ekle</a> <a class="btn" href="#/new-book">✍️ Elle ekle</a></div>
       <div class="card small"><b>Nasıl çalışır?</b><ol class="muted" style="padding-left:18px;margin:6px 0 0">
       <li>Kitabı ekleyin: barkodu okutun ya da bilgileri elle yazın.</li>
@@ -608,7 +608,7 @@ function renderBookForm(id, autoScan = false, listKey = '', fromDraft = false) {
       const L = { title: 'kitap adı', author: 'yazar', isbn: 'ISBN', url: 'bağlantı (notlara)', cover: 'kapak resmi', text: 'metin (satırlardan seçin)' };
       $('#lookup-msg').innerHTML = `<div class="banner teal small mt txt">📥 ${n.length ? `Paylaşılan bilgiler eklendi: <b>${n.map((k) => esc(L[k] || k)).join(', ')}</b>. Lütfen kontrol edin.` : 'Taslak geri yüklendi.'}${n.includes('cover') ? '' : '<br>Kapak için: sitedeki kapak resmine parmağınızı basılı tutun → <b>Resmi paylaş</b> → <b>Kitap & Notlarım</b>.'}</div>`;
       writeDraft({ ...dr, sharedNote: [], lensText: '' });
-      if (dr.lensText && typeof dr.lensText === 'string') setTimeout(() => import('./ocr.js?v=3.6.7').then((OCR) => OCR.openOcr({ sources: imgs.sources(), onPick: ocrPick, text: dr.lensText })), 300);
+      if (dr.lensText && typeof dr.lensText === 'string') setTimeout(() => import('./ocr.js?v=3.6.8').then((OCR) => OCR.openOcr({ sources: imgs.sources(), onPick: ocrPick, text: dr.lensText })), 300);
     } else if (!fromDraft) clearDraft();
     form.addEventListener('input', saveDraft);
     form.addEventListener('click', (e) => { if (e.target.closest('a[target="_blank"]')) saveDraft(); }, true);
@@ -630,7 +630,7 @@ function renderBookForm(id, autoScan = false, listKey = '', fromDraft = false) {
       return;
     }
     if (!info) {
-      msg(`Bu ISBN ile kitap bulunamadı (${esc(isbn)}). Aşağıdaki sitelerden birinde arayın.${SHARE_HINT} Bir dahaki sefere bu ISBN okutulunca bilgiler kendiliğinden dolar.${dupCheck(isbn)}${links ? `<div class="row-actions" style="margin:8px 0 0">${links}</div>` : ''}`, 'sun');
+      msg(`✓ Barkod okundu: <b>${esc(isbn)}</b>. Ama bu kitabın bilgileri ücretsiz kitap kaynaklarında (Google Kitaplar, Open Library) yok; Türk yayınlarında sık olur. <b>D&R'da ara</b> düğmesi kitabın sayfasını doğrudan açar.${SHARE_HINT} Bir dahaki sefere bu ISBN okutulunca bilgiler kendiliğinden dolar.${dupCheck(isbn)}${links ? `<div class="row-actions" style="margin:8px 0 0">${links}</div>` : ''}`, 'sun');
       return;
     }
     const n = fill(info); saveDraft();
@@ -673,7 +673,7 @@ function renderBookForm(id, autoScan = false, listKey = '', fromDraft = false) {
       toast('Yapıştırıldı ✓');
     }
     if (a === 'ocr') {
-      const OCR = await import('./ocr.js?v=3.6.7');
+      const OCR = await import('./ocr.js?v=3.6.8');
       OCR.openOcr({ sources: imgs.sources(), onPick: ocrPick });
     }
     if (a === 'ebook-pick') {
@@ -1024,7 +1024,7 @@ function renderMore() {
       <button data-act="share-app"><span>📤</span><b>Uygulamayı paylaş</b><em>›</em></button>
       <a href="#/privacy"><span>🔐</span><b>Gizlilik politikası</b><em>›</em></a>
     </div>
-    <p class="hint" style="text-align:center">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
+    <div class="about-logo"><img src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div><p class="hint" style="text-align:center">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
 }
 
 let installEvt = null;
@@ -1081,7 +1081,7 @@ async function renderSettings(sub = '') {
         const attr = k === '@privacy' ? 'href="#/privacy"' : k.startsWith('@') ? `href="#" data-act="set-open" data-k="${k.slice(1)}"` : `href="#/settings/${k}"`;
         return `<a ${attr} class="set-row"><span class="si">${e}</span><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><em>›</em></a>`;
       }).join('')}</div>`).join('')}
-      <p class="hint" style="text-align:center;margin-top:18px">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
+      <div class="about-logo"><img src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div><p class="hint" style="text-align:center">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
     return;
   }
   const s = DB.getSettings();
@@ -1159,6 +1159,8 @@ async function renderSettings(sub = '') {
       <div class="card"><b>🧭 Sol menü (bilgisayarda)</b><p class="hint">Geniş ekranda soldaki menünün yazı ve simge boyutu.</p>
         <div class="small muted mt">Yazı</div><div class="seg">${[[100, 'Normal'], [115, 'Büyük'], [130, 'Çok büyük']].map(([v, l]) => `<button type="button" class="${(s.navFs || 100) === v ? 'on' : ''}" data-navfs="${v}">${l}</button>`).join('')}</div>
         <div class="small muted mt">Simgeler</div><div class="seg">${[[100, 'Normal'], [125, 'Büyük'], [150, 'Çok büyük']].map(([v, l]) => `<button type="button" class="${(s.navIs || 100) === v ? 'on' : ''}" data-navis="${v}">${l}</button>`).join('')}</div></div>
+      <div class="card"><b>🎬 Açılış animasyonu</b><p class="hint">Uygulama açılırken 3 saniyelik logo animasyonu. Dokununca hemen geçer.</p>
+        <div class="seg">${[['day', 'Günde bir kez'], ['always', 'Her açılışta'], ['off', 'Kapalı']].map(([v, l]) => `<button type="button" class="${(s.splash || 'day') === v ? 'on' : ''}" data-splash="${v}">${l}</button>`).join('')}</div></div>
       <div class="card"><b>🌙 Tema</b><p class="hint">Otomatik: telefonunuz karanlık moddaysa uygulama da koyu olur. 🌗 Loş: açık ile koyu arası, göz yormayan gri-lila tonlar.</p>
         <div class="seg">${[['auto', 'Otomatik'], ['light', '☀️ Açık'], ['dim', '🌗 Loş'], ['dark', '🌙 Koyu']].map(([v, l]) => `<button type="button" class="${th === v ? 'on' : ''}" data-theme="${v}">${l}</button>`).join('')}</div></div>`;
   } else if (sub === 'backup') {
@@ -1193,6 +1195,7 @@ function bindSettings(sub) {
     view.querySelectorAll('[data-zoom]').forEach((b) => { b.onclick = () => { DB.setSettings({ uiZoom: parseInt(b.dataset.zoom, 10) }); XT.applyUiZoom(); rerender(); }; });
     view.querySelectorAll('[data-theme]').forEach((b) => { b.onclick = () => { DB.setSettings({ theme: b.dataset.theme }); applyTheme(); rerender(); }; });
     view.querySelectorAll('[data-navfs]').forEach((b) => { b.onclick = () => { DB.setSettings({ navFs: parseInt(b.dataset.navfs, 10) }); XT.applyUiZoom(); rerender(); }; });
+    view.querySelectorAll('[data-splash]').forEach((b) => { b.onclick = () => { DB.setSettings({ splash: b.dataset.splash }); rerender(); }; });
     view.querySelectorAll('[data-navis]').forEach((b) => { b.onclick = () => { DB.setSettings({ navIs: parseInt(b.dataset.navis, 10) }); XT.applyUiZoom(); rerender(); }; });
   }
   view.querySelectorAll('[data-lock]').forEach((c) => { c.onchange = () => { Lock.setSectionLocked(c.dataset.lock, c.checked); toast('Kaydedildi ✓'); }; });
@@ -1228,6 +1231,7 @@ function renderGuide() {
   const terms = norm(q).split(/\s+/).filter(Boolean);
   const list = GUIDE.filter((g) => !terms.length || terms.every((t) => norm(g.t + ' ' + g.h.replace(/<[^>]+>/g, ' ')).includes(t)));
   view.innerHTML = `<div class="topbar"><button class="back" data-act="back" aria-label="Geri">‹</button><h1>📘 Kullanım kılavuzu</h1></div>
+    ${q ? '' : '<div class="about-logo" style="margin:0 0 12px"><img style="width:min(140px,40vw)" src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div>'}
     <input class="input" id="guide-q" placeholder="Kılavuzda ara… (ör. barkod, PIN, yedek)" value="${esc(q)}" style="margin-bottom:12px">
     ${list.length ? list.map((g) => `<details class="card guide" ${terms.length || guideState.open === g.id ? 'open' : ''} data-g="${g.id}"><summary><span>${g.e}</span> ${esc(g.t)}</summary><div class="prose">${g.h}</div></details>`).join('')
       : '<p class="muted">Aramanızla eşleşen konu yok.</p>'}
@@ -1427,6 +1431,11 @@ async function start() {
     // 3.6.1: arama düğmelerine D&R ve Amazon eklendi
     DB.setSettings({ links361: true, searchLinks: [...new Set([...(DB.getSettings().searchLinks || ['kitapyurdu', 'google']), 'dr', 'amazontr', 'amazon'])] });
   }
+  if (!st0.links368) {
+    // 3.6.8: Kitapyurdu ve Amazon aramaları Türk kitaplarında sonuç vermiyordu (kullanıcı bildirdi); D&R ISBN ile doğrudan kitap sayfasını açıyor
+    const keep = (DB.getSettings().searchLinks || []).filter((k) => !['kitapyurdu', 'amazontr', 'amazon'].includes(k));
+    DB.setSettings({ links368: true, searchLinks: [...new Set(['dr', ...keep, 'google'])] });
+  }
   if (!st0.lists31) {
     // 3.1: Satın alınacak (henüz okunmaya başlanmamış) kitaplar okuma listesinden çıkar; yalnızca kendi bölümünde görünür
     for (const b of DB.books()) if (b.wish && (b.status || 'okunacak') === 'okunacak' && !b.startDate) { b.status = 'none'; await DB.saveBook(b); }
@@ -1445,6 +1454,7 @@ async function start() {
   });
   MO.hooksMore.quoteThought = ACTIONS['quote-thought'];
   XT.applyUiZoom(); applyTheme();
+  XT.showSplash();
   window.addEventListener('hashchange', route);
   buildNav();
   route();

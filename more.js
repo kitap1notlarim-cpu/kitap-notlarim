@@ -1,11 +1,11 @@
 // 3.6: Koleksiyonlar, Kelime defteri, Ezber kartları (Leitner), Etiket haritası, Alıntı kartı resmi,
 // alıntıya sayfa fotoğrafı, Yıl karnesi. Hepsi cihazda çalışır; internet ve ücretli hizmet yok.
-import * as DB from './db.js?v=3.6.7';
-import * as EX from './export.js?v=3.6.7';
-import * as Lock from './lock.js?v=3.6.7';
-import { $, esc, view, toast, openSheet, closeSheet, confirmDialog, rerender, today, fmtDate, addDays, norm, pickFiles, loadImage } from './ui.js?v=3.6.7';
-import { quoteCard, thoughtCard, thoughtTitle, thoughtText, allTags } from './cards.js?v=3.6.7';
-import { noteCard, nbIsOpen } from './notes.js?v=3.6.7';
+import * as DB from './db.js?v=3.6.8';
+import * as EX from './export.js?v=3.6.8';
+import * as Lock from './lock.js?v=3.6.8';
+import { $, esc, view, toast, openSheet, closeSheet, confirmDialog, rerender, today, fmtDate, addDays, norm, pickFiles, loadImage } from './ui.js?v=3.6.8';
+import { quoteCard, thoughtCard, thoughtTitle, thoughtText, allTags } from './cards.js?v=3.6.8';
+import { noteCard, nbIsOpen } from './notes.js?v=3.6.8';
 
 const back = '<button class="back" data-act="back" aria-label="Geri">‹</button>';
 
@@ -238,7 +238,11 @@ async function drawQuoteCard(q, theme = 0) {
   y += 30; x.font = '800 40px Nunito, system-ui, sans-serif';
   x.fillText(`— ${b.author || ''}`.trim(), pad, y);
   x.font = 'italic 38px Lora, Georgia, serif'; wrapLines(x, b.title + (EX.pageLabel(q) ? `, s. ${EX.pageLabel(q)}` : ''), W - pad * 2).slice(0, 2).forEach((l) => { y += 52; x.fillText(l, pad, y); });
-  x.globalAlpha = 0.6; x.font = '700 28px Nunito, system-ui, sans-serif'; x.fillText('📚 Kitap & Notlarım', pad, H - 70); x.globalAlpha = 1;
+  // alt köşe: uygulama logosu + adı (logo yüklenemezse yalnız yazı)
+  const mark = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'logo-mark.jpg'; });
+  let tx = pad;
+  if (mark) { x.save(); x.beginPath(); x.roundRect ? x.roundRect(pad, H - 112, 56, 56, 12) : x.rect(pad, H - 112, 56, 56); x.clip(); x.drawImage(mark, pad, H - 112, 56, 56); x.restore(); tx = pad + 72; }
+  x.globalAlpha = 0.75; x.font = '700 28px Nunito, system-ui, sans-serif'; x.fillText('Kitap & Notlarım', tx, H - 74); x.globalAlpha = 1;
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
 export async function openQuoteImage(qid) {

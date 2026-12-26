@@ -1,8 +1,8 @@
 // 3.6 eklentileri: yazar sayfası, bugünün alıntısı, kitap ayrıntıları (ödünç, raf, seri/cilt, öneren, fiyat),
 // kitap bitince değerlendirme, bitirme tarihi hesaplayıcı, okuma hedefi + seri, kâğıt kitap zamanlayıcısı.
 // Hepsi telefonda, internetsiz; ücret gerektiren hiçbir şey yok.
-import * as DB from './db.js?v=3.6.7';
-import { $, esc, view, toast, openSheet, closeSheet, go, rerender, today, fmtDate, parseDate, addDays, norm, highlight, starsBadge } from './ui.js?v=3.6.7';
+import * as DB from './db.js?v=3.6.8';
+import { $, esc, view, toast, openSheet, closeSheet, go, rerender, today, fmtDate, parseDate, addDays, norm, highlight, starsBadge } from './ui.js?v=3.6.8';
 
 const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
 const tl = (n) => (n == null || n === '' || isNaN(n) ? '' : Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₺');
@@ -224,6 +224,30 @@ export function timerStop() {
 }
 
 // ================= Yazı boyutu (bütün uygulama) =================
+// ---- 3.6.8: Açılış animasyonu (splash.webp, 3 sn, bir kez oynar) ----
+// Ayar: splash = 'day' (günde ilk açılışta, varsayılan) | 'always' | 'off'. Dokununca geçer.
+// "Animasyonları azalt" açıksa hareketsiz resim (splash.png) gösterilir.
+export function showSplash() {
+  const mode = DB.getSettings().splash || 'day';
+  if (mode === 'off') return;
+  const day = today();
+  try { if (mode === 'day' && localStorage.getItem('kn-splash-day') === day) return; localStorage.setItem('kn-splash-day', day); } catch (e) { /* yok say */ }
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.createElement('div');
+  el.className = 'splash'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Açılış animasyonu, geçmek için dokunun');
+  const img = new Image(); img.alt = 'Kitap & Notlarım: Oku, not al'; img.src = still ? 'splash.png' : 'splash.webp';
+  const hint = document.createElement('div'); hint.className = 'splash-hint'; hint.textContent = 'Geçmek için dokunun';
+  el.append(img, hint);
+  let done = false;
+  const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+  el.addEventListener('click', close);
+  document.addEventListener('keydown', close, { once: true });
+  document.body.appendChild(el);
+  // resim gelmezse bekletme; gelirse 3,2 sn (animasyon + son kare) sonra kapan
+  img.onerror = close;
+  setTimeout(close, still ? 1500 : 3200);
+}
+
 export function applyUiZoom() {
   const z = DB.getSettings().uiZoom || 100;
   document.documentElement.style.setProperty('--ui-zoom', String(z / 100));
