@@ -282,7 +282,7 @@ function renderHome(tab = 'all') {
     <form class="searchbar" id="home-search"><input name="q" placeholder="Kitap, alıntı, not, fikir ara…" autocomplete="off" enterkeyhint="search"><button>Ara</button><a class="scan-btn" href="#/new-book?scan=1" title="Barkod okut, kitap ekle" aria-label="Barkod okut">📷</a></form></section>
     ${sectionLinksHtml()}`;
   if (!all0.length) {
-    h += `<div class="empty"><div class="e">📖</div><h3>Henüz kitap yok</h3><p>İlk kitabınızı ekleyin. Arka kapaktaki barkodu okutursanız kitap bilgileri kendiliğinden dolar.</p>
+    h += `<div class="empty"><div class="about-logo" style="margin:4px 0 10px"><img style="width:min(200px,55vw)" src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div><h3>Henüz kitap yok</h3><p>İlk kitabınızı ekleyin. Arka kapaktaki barkodu okutursanız kitap bilgileri kendiliğinden dolar.</p>
       <a class="btn primary" href="#/new-book?scan=1">📷 Barkodla ilk kitabı ekle</a> <a class="btn" href="#/new-book">✍️ Elle ekle</a></div>
       <div class="card small"><b>Nasıl çalışır?</b><ol class="muted" style="padding-left:18px;margin:6px 0 0">
       <li>Kitabı ekleyin: barkodu okutun ya da bilgileri elle yazın.</li>
