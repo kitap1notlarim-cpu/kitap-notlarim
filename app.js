@@ -1,27 +1,27 @@
-import * as DB from './db.js?v=3.6.7';
-import * as EX from './export.js?v=3.6.7';
-import * as Lock from './lock.js?v=3.6.7';
-import * as Scan from './scanner.js?v=3.6.7';
+import * as DB from './db.js?v=3.6.8';
+import * as EX from './export.js?v=3.6.8';
+import * as Lock from './lock.js?v=3.6.8';
+import * as Scan from './scanner.js?v=3.6.8';
 import { $, $$, esc, view, nav, toast, openSheet, closeSheet, confirmDialog, modal, today, fmtDate, norm, highlight,
-  pickFiles, fileToDataUrl, copyText, starPickerHtml, bindStarPicker, longDate, fmtTime, addDays } from './ui.js?v=3.6.7';
+  pickFiles, fileToDataUrl, copyText, starPickerHtml, bindStarPicker, longDate, fmtTime, addDays } from './ui.js?v=3.6.8';
 import { pageNum, sortQuotes, allTags, quoteCard, thoughtCard, thoughtText, openRelated, starFilterHtml, applyStarFilter,
-  tagInputHtml, bindTagInput } from './cards.js?v=3.6.7';
-import { renderThoughts, renderThought, THOUGHT_ACTIONS, openThoughtEditor } from './thoughts.js?v=3.6.7';
-import { renderJournal, renderJournalCal, JOURNAL_ACTIONS, getPrompt, managePrompts, migratePhotos, clearPhotoCache } from './journal.js?v=3.6.7';
-import { renderNotes, renderNotebook, renderShopping, noteCard, nbIsOpen, NOTE_ACTIONS, openNbookEditor, openShopcatEditor, moveOrder, lockKey } from './notes.js?v=3.6.7';
-import { manageNotebooks as manageThoughtNotebooks } from './thoughts.js?v=3.6.7';
-import { GUIDE } from './guide.js?v=3.6.7';
-import { renderReports, REPORT_ACTIONS } from './reports.js?v=3.6.7';
-import { LISTS, SECTION_ROUTES, PRIVATE_LOCK, privateLockOf, listHref, inList, renderListTab, bindListTab, LIST_ACTIONS, topicChips, topicPickerHtml, bindTopicPicker, openTopicEditor } from './lists.js?v=3.6.7';
-import { renderReader, leaveReader, readerRefresh, hooks as readerHooks, readMeta, fileKind, KIND_LABEL, HL_COLORS, HL_NAMES, BG_PRESETS, FONTS, readerPrefs, autoFg } from './reader.js?v=3.6.7';
-import { renderArticles, renderArticleForm, ARTICLE_ACTIONS } from './articles.js?v=3.6.7';
-import { renderBlog, renderPost, renderPostEditor, BLOG_ACTIONS, postPlain } from './blog.js?v=3.6.7';
-import * as XT from './extras.js?v=3.6.7';
-import * as SEC from './secure.js?v=3.6.7';
-import * as MO from './more.js?v=3.6.7';
-import * as BI from './bookimg.js?v=3.6.7';
+  tagInputHtml, bindTagInput } from './cards.js?v=3.6.8';
+import { renderThoughts, renderThought, THOUGHT_ACTIONS, openThoughtEditor } from './thoughts.js?v=3.6.8';
+import { renderJournal, renderJournalCal, JOURNAL_ACTIONS, getPrompt, managePrompts, migratePhotos, clearPhotoCache } from './journal.js?v=3.6.8';
+import { renderNotes, renderNotebook, renderShopping, noteCard, nbIsOpen, NOTE_ACTIONS, openNbookEditor, openShopcatEditor, moveOrder, lockKey } from './notes.js?v=3.6.8';
+import { manageNotebooks as manageThoughtNotebooks } from './thoughts.js?v=3.6.8';
+import { GUIDE } from './guide.js?v=3.6.8';
+import { renderReports, REPORT_ACTIONS } from './reports.js?v=3.6.8';
+import { LISTS, SECTION_ROUTES, PRIVATE_LOCK, privateLockOf, listHref, inList, renderListTab, bindListTab, LIST_ACTIONS, topicChips, topicPickerHtml, bindTopicPicker, openTopicEditor } from './lists.js?v=3.6.8';
+import { renderReader, leaveReader, readerRefresh, hooks as readerHooks, readMeta, fileKind, KIND_LABEL, HL_COLORS, HL_NAMES, BG_PRESETS, FONTS, readerPrefs, autoFg } from './reader.js?v=3.6.8';
+import { renderArticles, renderArticleForm, ARTICLE_ACTIONS } from './articles.js?v=3.6.8';
+import { renderBlog, renderPost, renderPostEditor, BLOG_ACTIONS, postPlain } from './blog.js?v=3.6.8';
+import * as XT from './extras.js?v=3.6.8';
+import * as SEC from './secure.js?v=3.6.8';
+import * as MO from './more.js?v=3.6.8';
+import * as BI from './bookimg.js?v=3.6.8';
 
-const APP_VERSION = '3.6.7';
+const APP_VERSION = '3.6.8';
 window.__knStarted = true; // index.html'deki güvenlik ağı için: modüller sorunsuz yüklendi
 const COLORS = [['#7C5CFF', '#FF5DA2'], ['#FF6B57', '#FFB020'], ['#10B8A6', '#2F9BFF'], ['#FF5DA2', '#FFB020'], ['#2F9BFF', '#7C5CFF'], ['#10B8A6', '#7CD957'], ['#FF8A3D', '#FF5D7A']];
 const TAG_COLORS = ['#7C5CFF', '#FF5DA2', '#10B8A6', '#FF6B57', '#2F9BFF', '#FFB020', '#8E5CF7', '#13A88F'];
@@ -608,7 +608,7 @@ function renderBookForm(id, autoScan = false, listKey = '', fromDraft = false) {
       const L = { title: 'kitap adı', author: 'yazar', isbn: 'ISBN', url: 'bağlantı (notlara)', cover: 'kapak resmi', text: 'metin (satırlardan seçin)' };
       $('#lookup-msg').innerHTML = `<div class="banner teal small mt txt">📥 ${n.length ? `Paylaşılan bilgiler eklendi: <b>${n.map((k) => esc(L[k] || k)).join(', ')}</b>. Lütfen kontrol edin.` : 'Taslak geri yüklendi.'}${n.includes('cover') ? '' : '<br>Kapak için: sitedeki kapak resmine parmağınızı basılı tutun → <b>Resmi paylaş</b> → <b>Kitap & Notlarım</b>.'}</div>`;
       writeDraft({ ...dr, sharedNote: [], lensText: '' });
-      if (dr.lensText && typeof dr.lensText === 'string') setTimeout(() => import('./ocr.js?v=3.6.7').then((OCR) => OCR.openOcr({ sources: imgs.sources(), onPick: ocrPick, text: dr.lensText })), 300);
+      if (dr.lensText && typeof dr.lensText === 'string') setTimeout(() => import('./ocr.js?v=3.6.8').then((OCR) => OCR.openOcr({ sources: imgs.sources(), onPick: ocrPick, text: dr.lensText })), 300);
     } else if (!fromDraft) clearDraft();
     form.addEventListener('input', saveDraft);
     form.addEventListener('click', (e) => { if (e.target.closest('a[target="_blank"]')) saveDraft(); }, true);
@@ -673,7 +673,7 @@ function renderBookForm(id, autoScan = false, listKey = '', fromDraft = false) {
       toast('Yapıştırıldı ✓');
     }
     if (a === 'ocr') {
-      const OCR = await import('./ocr.js?v=3.6.7');
+      const OCR = await import('./ocr.js?v=3.6.8');
       OCR.openOcr({ sources: imgs.sources(), onPick: ocrPick });
     }
     if (a === 'ebook-pick') {
@@ -1159,6 +1159,8 @@ async function renderSettings(sub = '') {
       <div class="card"><b>🧭 Sol menü (bilgisayarda)</b><p class="hint">Geniş ekranda soldaki menünün yazı ve simge boyutu.</p>
         <div class="small muted mt">Yazı</div><div class="seg">${[[100, 'Normal'], [115, 'Büyük'], [130, 'Çok büyük']].map(([v, l]) => `<button type="button" class="${(s.navFs || 100) === v ? 'on' : ''}" data-navfs="${v}">${l}</button>`).join('')}</div>
         <div class="small muted mt">Simgeler</div><div class="seg">${[[100, 'Normal'], [125, 'Büyük'], [150, 'Çok büyük']].map(([v, l]) => `<button type="button" class="${(s.navIs || 100) === v ? 'on' : ''}" data-navis="${v}">${l}</button>`).join('')}</div></div>
+      <div class="card"><b>🎬 Açılış animasyonu</b><p class="hint">Uygulama açılırken 3 saniyelik logo animasyonu. Dokununca hemen geçer.</p>
+        <div class="seg">${[['day', 'Günde bir kez'], ['always', 'Her açılışta'], ['off', 'Kapalı']].map(([v, l]) => `<button type="button" class="${(s.splash || 'day') === v ? 'on' : ''}" data-splash="${v}">${l}</button>`).join('')}</div></div>
       <div class="card"><b>🌙 Tema</b><p class="hint">Otomatik: telefonunuz karanlık moddaysa uygulama da koyu olur. 🌗 Loş: açık ile koyu arası, göz yormayan gri-lila tonlar.</p>
         <div class="seg">${[['auto', 'Otomatik'], ['light', '☀️ Açık'], ['dim', '🌗 Loş'], ['dark', '🌙 Koyu']].map(([v, l]) => `<button type="button" class="${th === v ? 'on' : ''}" data-theme="${v}">${l}</button>`).join('')}</div></div>`;
   } else if (sub === 'backup') {
@@ -1193,6 +1195,7 @@ function bindSettings(sub) {
     view.querySelectorAll('[data-zoom]').forEach((b) => { b.onclick = () => { DB.setSettings({ uiZoom: parseInt(b.dataset.zoom, 10) }); XT.applyUiZoom(); rerender(); }; });
     view.querySelectorAll('[data-theme]').forEach((b) => { b.onclick = () => { DB.setSettings({ theme: b.dataset.theme }); applyTheme(); rerender(); }; });
     view.querySelectorAll('[data-navfs]').forEach((b) => { b.onclick = () => { DB.setSettings({ navFs: parseInt(b.dataset.navfs, 10) }); XT.applyUiZoom(); rerender(); }; });
+    view.querySelectorAll('[data-splash]').forEach((b) => { b.onclick = () => { DB.setSettings({ splash: b.dataset.splash }); rerender(); }; });
     view.querySelectorAll('[data-navis]').forEach((b) => { b.onclick = () => { DB.setSettings({ navIs: parseInt(b.dataset.navis, 10) }); XT.applyUiZoom(); rerender(); }; });
   }
   view.querySelectorAll('[data-lock]').forEach((c) => { c.onchange = () => { Lock.setSectionLocked(c.dataset.lock, c.checked); toast('Kaydedildi ✓'); }; });
@@ -1445,6 +1448,7 @@ async function start() {
   });
   MO.hooksMore.quoteThought = ACTIONS['quote-thought'];
   XT.applyUiZoom(); applyTheme();
+  XT.showSplash();
   window.addEventListener('hashchange', route);
   buildNav();
   route();
