@@ -630,7 +630,7 @@ function renderBookForm(id, autoScan = false, listKey = '', fromDraft = false) {
       return;
     }
     if (!info) {
-      msg(`Bu ISBN ile kitap bulunamadı (${esc(isbn)}). Aşağıdaki sitelerden birinde arayın.${SHARE_HINT} Bir dahaki sefere bu ISBN okutulunca bilgiler kendiliğinden dolar.${dupCheck(isbn)}${links ? `<div class="row-actions" style="margin:8px 0 0">${links}</div>` : ''}`, 'sun');
+      msg(`✓ Barkod okundu: <b>${esc(isbn)}</b>. Ama bu kitabın bilgileri ücretsiz kitap kaynaklarında (Google Kitaplar, Open Library) yok; Türk yayınlarında sık olur. <b>D&R'da ara</b> düğmesi kitabın sayfasını doğrudan açar.${SHARE_HINT} Bir dahaki sefere bu ISBN okutulunca bilgiler kendiliğinden dolar.${dupCheck(isbn)}${links ? `<div class="row-actions" style="margin:8px 0 0">${links}</div>` : ''}`, 'sun');
       return;
     }
     const n = fill(info); saveDraft();
@@ -1430,6 +1430,11 @@ async function start() {
   if (!st0.links361) {
     // 3.6.1: arama düğmelerine D&R ve Amazon eklendi
     DB.setSettings({ links361: true, searchLinks: [...new Set([...(DB.getSettings().searchLinks || ['kitapyurdu', 'google']), 'dr', 'amazontr', 'amazon'])] });
+  }
+  if (!st0.links368) {
+    // 3.6.8: Kitapyurdu ve Amazon aramaları Türk kitaplarında sonuç vermiyordu (kullanıcı bildirdi); D&R ISBN ile doğrudan kitap sayfasını açıyor
+    const keep = (DB.getSettings().searchLinks || []).filter((k) => !['kitapyurdu', 'amazontr', 'amazon'].includes(k));
+    DB.setSettings({ links368: true, searchLinks: [...new Set(['dr', ...keep, 'google'])] });
   }
   if (!st0.lists31) {
     // 3.1: Satın alınacak (henüz okunmaya başlanmamış) kitaplar okuma listesinden çıkar; yalnızca kendi bölümünde görünür

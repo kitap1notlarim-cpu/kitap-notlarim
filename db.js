@@ -415,7 +415,7 @@ const DEFAULTS = {
   lockMinutes: 5,
   lockOnLeave: true,
   // Barkod
-  scanVibrate: true, scanBeep: true, searchLinks: ['kitapyurdu', 'google'],
+  scanVibrate: true, scanBeep: true, searchLinks: ['dr', 'google'],
   // Alt menüde görünen bölümler ve sırası (Kitaplar ve Diğer sabit)
   nav: ['notes', 'thoughts', 'journal', 'blog', 'search'],
   // Okuyucu (Ayarlar → Okuma görünümü)
