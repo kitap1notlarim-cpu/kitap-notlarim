@@ -96,7 +96,7 @@ function buildNav() {
   const vis = navOrder();
   const rest = Object.keys(NAV_ITEMS).filter((k) => !vis.includes(k));
   const a = (k, cls = '') => `<a href="${NAV_ITEMS[k].h}" data-nav="${k}" class="${cls}"><span class="ni">${NAV_ITEMS[k].e}</span><span>${NAV_ITEMS[k].l}</span>${k === 'reread' ? '<b class="nav-badge" hidden></b>' : ''}</a>`;
-  $('#nav').innerHTML = `<div class="nav-brand"><span class="logo">📚</span> Kitap & Notlarım</div>
+  $('#nav').innerHTML = `<div class="nav-brand"><img class="brand-mark" src="logo-mark.jpg" alt=""> Kitap & Notlarım</div>
     <a href="#/" data-nav="home"><span class="ni">📚</span><span>Kitaplar</span></a>
     ${vis.map((k) => a(k)).join('')}
     ${rest.map((k) => a(k, 'desk-only')).join('')}
@@ -278,7 +278,7 @@ function renderHome(tab = 'all') {
   const bs = all0.filter((b) => ['okunuyor', 'okunacak', 'bitti'].includes(b.status || 'okunacak'));
   const qs = DB.allQuotes();
   const s = DB.getSettings();
-  let h = `<section class="hero slim"><h1>📚 Kitap & Notlarım</h1>
+  let h = `<section class="hero slim"><h1><img class="brand-mark" src="logo-mark.jpg" alt="">Kitap & Notlarım</h1>
     <form class="searchbar" id="home-search"><input name="q" placeholder="Kitap, alıntı, not, fikir ara…" autocomplete="off" enterkeyhint="search"><button>Ara</button><a class="scan-btn" href="#/new-book?scan=1" title="Barkod okut, kitap ekle" aria-label="Barkod okut">📷</a></form></section>
     ${sectionLinksHtml()}`;
   if (!all0.length) {
@@ -1024,7 +1024,7 @@ function renderMore() {
       <button data-act="share-app"><span>📤</span><b>Uygulamayı paylaş</b><em>›</em></button>
       <a href="#/privacy"><span>🔐</span><b>Gizlilik politikası</b><em>›</em></a>
     </div>
-    <p class="hint" style="text-align:center">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
+    <div class="about-logo"><img src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div><p class="hint" style="text-align:center">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
 }
 
 let installEvt = null;
@@ -1081,7 +1081,7 @@ async function renderSettings(sub = '') {
         const attr = k === '@privacy' ? 'href="#/privacy"' : k.startsWith('@') ? `href="#" data-act="set-open" data-k="${k.slice(1)}"` : `href="#/settings/${k}"`;
         return `<a ${attr} class="set-row"><span class="si">${e}</span><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><em>›</em></a>`;
       }).join('')}</div>`).join('')}
-      <p class="hint" style="text-align:center;margin-top:18px">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
+      <div class="about-logo"><img src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div><p class="hint" style="text-align:center">Kitap & Notlarım · sürüm ${APP_VERSION}</p>`;
     return;
   }
   const s = DB.getSettings();
@@ -1231,6 +1231,7 @@ function renderGuide() {
   const terms = norm(q).split(/\s+/).filter(Boolean);
   const list = GUIDE.filter((g) => !terms.length || terms.every((t) => norm(g.t + ' ' + g.h.replace(/<[^>]+>/g, ' ')).includes(t)));
   view.innerHTML = `<div class="topbar"><button class="back" data-act="back" aria-label="Geri">‹</button><h1>📘 Kullanım kılavuzu</h1></div>
+    ${q ? '' : '<div class="about-logo" style="margin:0 0 12px"><img style="width:min(140px,40vw)" src="logo.jpg" alt="Kitap & Notlarım: Oku, not al"></div>'}
     <input class="input" id="guide-q" placeholder="Kılavuzda ara… (ör. barkod, PIN, yedek)" value="${esc(q)}" style="margin-bottom:12px">
     ${list.length ? list.map((g) => `<details class="card guide" ${terms.length || guideState.open === g.id ? 'open' : ''} data-g="${g.id}"><summary><span>${g.e}</span> ${esc(g.t)}</summary><div class="prose">${g.h}</div></details>`).join('')
       : '<p class="muted">Aramanızla eşleşen konu yok.</p>'}
