@@ -1,6 +1,6 @@
 # Kitap & Notlarım: Kullanım Kılavuzu
 
-Adres: **https://mkaragozz.github.io/kitap-notlari**
+Adres: **https://kitap1notlarim-cpu.github.io/kitap-notlarim/**
 
 Tek bir uygulama telefonda, tablette ve bilgisayarda çalışır (yüklenebilir web uygulaması, PWA).
 Hiçbir şey indirmeniz gerekmez; adresi açıp "yükle" demeniz yeterli. İnternet olmadan da açılır.

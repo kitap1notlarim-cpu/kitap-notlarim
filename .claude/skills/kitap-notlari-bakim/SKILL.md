@@ -1,6 +1,6 @@
 ---
 name: kitap-notlari-bakim
-description: Kitap & Notlarım uygulamasında (mkaragozz.github.io/kitap-notlari, bu depo) değişiklik, yeni özellik, hata düzeltme, tasarım düzenlemesi ya da yayınlama yapılırken kullanılır — kullanıcı "uygulamaya şunu ekle", "şu düğmeyi taşı", "telefonda şu çalışmıyor", "ekran görüntüsündeki yeri değiştir", "yayınla", "sürüm", "güncelleme gelmedi" gibi bir şey dediğinde, bu depoda herhangi bir .js/.css/.html dosyasına dokunmadan önce MUTLAKA bu skill'i oku.
+description: Kitap & Notlarım uygulamasında (kitap1notlarim-cpu.github.io/kitap-notlarim, bu depo — Aralık 2026 sonunda mkaragozz/kitap-notlari deposundan taşındı) değişiklik, yeni özellik, hata düzeltme, tasarım düzenlemesi ya da yayınlama yapılırken kullanılır — kullanıcı "uygulamaya şunu ekle", "şu düğmeyi taşı", "telefonda şu çalışmıyor", "ekran görüntüsündeki yeri değiştir", "yayınla", "sürüm", "güncelleme gelmedi" gibi bir şey dediğinde, bu depoda herhangi bir .js/.css/.html dosyasına dokunmadan önce MUTLAKA bu skill'i oku.
 ---
 
 # Kitap & Notlarım: bakım ve geliştirme
@@ -105,7 +105,7 @@ toplu değiştirme bunları `3.31.174` yapmıştı. Betik yalnızca tam eşleşe
 8. Çalışma dalına commit + push (commit iletisi sonuna oturumun istediği atıf satırları).
 9. Kullanıcı **"yayınla"** deyince: PR aç (`main` ← çalışma dalı), birleştir, sonra canlıyı doğrula:
    ```bash
-   curl -s "https://mkaragozz.github.io/kitap-notlari/sw.js?t=$RANDOM" | grep -o "const V = '[0-9.]*'"
+   curl -s "https://kitap1notlarim-cpu.github.io/kitap-notlarim/sw.js?t=$RANDOM" | grep -o "const V = '[0-9.]*'"
    ```
    Pages 1-3 dk gecikir; 30 sn arayla tekrar dene. Yeni sürüm görününce kullanıcıya: "Uygulamayı tamamen kapatıp
    açın; '✨ Uygulama güncellendi (sürüm X.Y)' bildirimi çıkar" de.
